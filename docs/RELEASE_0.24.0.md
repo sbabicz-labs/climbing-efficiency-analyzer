@@ -18,7 +18,7 @@ method for each completed timer.
 - Backed-up workspace migration, portable identity snapshots and format-2 project
   exports. Older labels and format-1 project imports remain readable.
 
-[Workflow guide](https://github.com/slawek-private/climbing-efficiency-analyzer/blob/v0.24.0/docs/ATHLETE_SESSIONS.md). Original source checksums, frames, PTS,
+[Workflow guide](https://github.com/sbabicz-labs/climbing-efficiency-analyzer/blob/v0.24.0/docs/ATHLETE_SESSIONS.md). Original source checksums, frames, PTS,
 recovery-union definitions and footwork coverage semantics are preserved.
 
 Installed 0.19–0.23 apps can update through the compatibility manifest. Updating

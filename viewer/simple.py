@@ -930,7 +930,7 @@ class Window(LegacyWindow):
     def toggle_events(self):
         self.review_tabs.setCurrentWidget(self.events_card);self.events_body.show();self.refresh()
     def show_about(self):
-        QMessageBox.about(self,'About '+APP_NAME,f'<b>{APP_NAME} {__version__}</b><p>Frame-accurate climbing video measurements, fully local.</p><p>MIT License · <a href="https://github.com/slawek-private/climbing-efficiency-analyzer">github.com/slawek-private/climbing-efficiency-analyzer</a></p>')
+        QMessageBox.about(self,'About '+APP_NAME,f'<b>{APP_NAME} {__version__}</b><p>Frame-accurate climbing video measurements, fully local.</p><p>MIT License · <a href="https://github.com/sbabicz-labs/climbing-efficiency-analyzer">github.com/sbabicz-labs/climbing-efficiency-analyzer</a></p>')
     def show_diagnostics(self):
         QMessageBox.information(self,'Diagnostics',f'{APP_NAME} {__version__}\n\n'+(self.usage_label.toolTip() if self.usage_label.toolTip().startswith('App CPU') else self.usage_label.text())+f'\n\nData folder: {ROOT}\nDecoder: '+(self.reader.backend if self.reader else 'no video open'))
     VIDEO_SUFFIXES=('.mp4','.mov','.mkv','.m4v')

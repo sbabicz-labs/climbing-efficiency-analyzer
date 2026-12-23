@@ -24,7 +24,7 @@ implemented: unavailable GPU fields display n/a, rather than misleading zeros.
 3. Clone the repository and install the locked viewer environment:
 
    ```sh
-   git clone https://github.com/slawek-private/climbing-efficiency-analyzer.git
+   git clone https://github.com/sbabicz-labs/climbing-efficiency-analyzer.git
    cd climbing-efficiency-analyzer
    uv python install 3.12.11
    uv sync --locked

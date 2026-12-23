@@ -23,7 +23,7 @@ For another coding model, start with [AGENTS.md](AGENTS.md) and the
 ## Install
 
 Download the latest installer from
-[Releases](https://github.com/slawek-private/climbing-efficiency-analyzer/releases/latest):
+[Releases](https://github.com/sbabicz-labs/climbing-efficiency-analyzer/releases/latest):
 `Climb-Studio-…-macOS-arm64.dmg` (Apple Silicon, macOS 14+) or
 `Climb-Studio-…-Windows-x64-setup.exe` (Windows 10/11). Builds are not yet
 signed or notarised: on macOS use **System Settings → Privacy & Security → Open

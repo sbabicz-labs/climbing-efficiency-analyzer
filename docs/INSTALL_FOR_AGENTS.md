@@ -17,7 +17,7 @@ PowerShell. Never paste secrets into commands or logs.
 The repository is:
 
 ```text
-https://github.com/slawek-private/climbing-efficiency-analyzer.git
+https://github.com/sbabicz-labs/climbing-efficiency-analyzer.git
 ```
 
 If GitHub authentication is needed, let the user sign in through the normal Git

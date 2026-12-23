@@ -23,4 +23,4 @@
   Keep schema 1.3 measurements on this version or newer. Existing rest/chalk union
   definitions remain unchanged.
 
-See [the coaching guide](https://github.com/slawek-private/climbing-efficiency-analyzer/blob/main/docs/COACHING_REVIEW.md).
+See [the coaching guide](https://github.com/sbabicz-labs/climbing-efficiency-analyzer/blob/main/docs/COACHING_REVIEW.md).

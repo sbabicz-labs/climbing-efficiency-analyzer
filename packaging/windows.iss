@@ -4,7 +4,7 @@ AppId={{6F1C3E52-7B0A-4C35-9E7E-2C1B7C0D5A11}
 AppName=Climb Studio
 AppVersion={#Version}
 AppPublisher=Slawomir Babicz
-AppPublisherURL=https://github.com/slawek-private/climbing-efficiency-analyzer
+AppPublisherURL=https://github.com/sbabicz-labs/climbing-efficiency-analyzer
 DefaultDirName={autopf}\Climb Studio
 DefaultGroupName=Climb Studio
 ; Per-user install by default, no administrator prompt; users may choose all-users.

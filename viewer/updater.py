@@ -12,7 +12,7 @@ from PySide6.QtCore import QObject, Signal, QUrl
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkRequest, QNetworkReply
 from .version import __version__
 
-REPOSITORY = 'slawek-private/climbing-efficiency-analyzer'
+REPOSITORY = 'sbabicz-labs/climbing-efficiency-analyzer'
 LATEST = f'https://api.github.com/repos/{REPOSITORY}/releases/latest'
 RELEASES = f'https://github.com/{REPOSITORY}/releases/latest'
 SUFFIX = {'darwin': '-macOS-arm64.dmg', 'win32': '-Windows-x64-setup.exe'}.get(sys.platform)
