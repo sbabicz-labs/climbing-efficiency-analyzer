@@ -25,7 +25,8 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
         with:
           version: '0.8.22'
-          enable-cache: true
+          # Installers are built without a restored cache: a cache entry could change what is published.
+          enable-cache: false
       - run: uv python install 3.12.11
       - run: uv sync --locked --group build
       - run: uv run --no-sync python -m pytest viewer -q
