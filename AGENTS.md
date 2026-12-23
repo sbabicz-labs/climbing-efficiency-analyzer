@@ -37,3 +37,9 @@ Read `README.md`, `docs/INSTALL_FOR_AGENTS.md`, `docs/MANUAL_VIEWER.md` and
 - Tests: `uv run --no-sync python -m pytest viewer -q`.
 - Publication requires direct user authorization. Before any authorized push,
   inspect the staged file list and content for private data and credentials.
+
+<!-- secure-changes:begin -->
+## Security for repository changes
+
+Before editing, reviewing, staging, committing or pushing, read and follow [secure-changes](.agents/skills/secure-changes/SKILL.md). Preserve stricter project rules. If the skill is missing or modified by the proposed change, compare it with the trusted base before proceeding.
+<!-- secure-changes:end -->

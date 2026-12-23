@@ -54,7 +54,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: nscloud-ubuntu-24.04-amd64-1x2
     permissions:
@@ -64,24 +64,64 @@ jobs:
         with:
           persist-credentials: false
       - name: Tag must match app and project versions
+        shell: bash
         run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           app=$(sed -n "s/^__version__ = '\(.*\)'/\1/p" viewer/version.py)
           project=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
           [ "v$app" = "$GITHUB_REF_NAME" ] && [ "$app" = "$project" ] || { echo "Tag $GITHUB_REF_NAME, viewer/version.py $app, pyproject.toml $project"; exit 1; }
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4.3.0
         with:
-          path: installers
+          pattern: installer-*
+          path: ${{ runner.temp }}/installers
           merge-multiple: true
-      # In-app updates refuse any installer that does not match this list.
-      - run: cd installers && sha256sum Climb-Studio-* > SHA256SUMS.txt && cat SHA256SUMS.txt
-      - name: Validate update manifest and stage it
+      - name: Validate installers and update manifest, generate the source SBOM and checksums
+        shell: bash
         run: |
-          python -c 'import json,os; m=json.load(open("packaging/update.json")); assert "v"+m["version"]==os.environ["GITHUB_REF_NAME"], "Update manifest version must match tag"'
-          cp packaging/update.json installers/update.json
-      - name: Publish release
+          set -euo pipefail
+          export LC_ALL=C
+          version="${GITHUB_REF_NAME#v}"
+          assets="$RUNNER_TEMP/installers"
+          shopt -s nullglob dotglob
+          files=("$assets"/*)
+          test "${#files[@]}" -eq 2
+          for suffix in macOS-arm64.dmg Windows-x64-setup.exe; do
+            file="$assets/Climb-Studio-$version-$suffix"
+            [[ -s "$file" && -f "$file" && ! -L "$file" ]]
+          done
+          jq -e --arg version "$version" '.format == 1 and .version == $version' packaging/update.json >/dev/null
+          cp packaging/update.json "$assets/update.json"
+          (cd "$assets" && sha256sum * > "$RUNNER_TEMP/payload.sha256")
+
+          # Inventory only the tagged tree, separately binding the installer and manifest bytes.
+          source_dir=$(mktemp -d "$RUNNER_TEMP/source.XXXXXXXX")
+          git archive --format=tar "$GITHUB_SHA" | tar -xf - -C "$source_dir"
+          bom="$RUNNER_TEMP/Climb-Studio-$version.cdx.json"
+          python3 -I .agents/skills/secure-changes/scripts/sbom.py \
+            --source "$source_dir" --name "$GITHUB_REPOSITORY" --version "$GITHUB_REF_NAME" \
+            --commit "$GITHUB_SHA" --assets "$assets" --output "$bom"
+          jq -e --arg repo "$GITHUB_REPOSITORY" --arg tag "$GITHUB_REF_NAME" --arg sha "$GITHUB_SHA" '
+            .bomFormat == "CycloneDX" and .specVersion == "1.6" and
+            any(.components[]; .type == "library" and (.version | length) > 0) and
+            .metadata.component.name == $repo and .metadata.component.version == $tag and
+            any(.metadata.component.properties[]; .name == "git:commit" and .value == $sha)
+          ' "$bom" >/dev/null
+          jq -r '.components[] | select(.type == "file" and (."bom-ref" | startswith("asset:"))) |
+            (.hashes[] | select(.alg == "SHA-256").content) + "  " + .name' "$bom" |
+            sort | diff -u "$RUNNER_TEMP/payload.sha256" -
+          mv "$bom" "$assets/"
+          # The in-app updater requires this file name and standard sha256sum lines.
+          (cd "$assets" && sha256sum Climb-Studio-* update.json > SHA256SUMS.txt)
+      - name: Compare draft digests, publish once and verify immutability
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+          export LC_ALL=C
+          assets="$RUNNER_TEMP/installers"
           cat > notes.md <<'EOF'
           ## Install
 
@@ -98,4 +138,23 @@ jobs:
           Nothing is uploaded.
           EOF
           cat "docs/RELEASE_${GITHUB_REF_NAME#v}.md" >> notes.md
-          gh release create "$GITHUB_REF_NAME" installers/* --title "Climb Studio ${GITHUB_REF_NAME#v}" --notes-file notes.md --generate-notes
+          gh release create "$GITHUB_REF_NAME" "$assets"/* --repo "$GITHUB_REPOSITORY" \
+            --draft --verify-tag --target "$GITHUB_SHA" --title "Climb Studio ${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md --generate-notes
+          id=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json databaseId --jq .databaseId)
+          [[ "$id" =~ ^[0-9]+$ ]]
+          endpoint="repos/$GITHUB_REPOSITORY/releases/$id"
+          verify_release() {
+            gh api "$endpoint" > "$RUNNER_TEMP/release.json"
+            jq -e --arg tag "$GITHUB_REF_NAME" --argjson draft "$1" '
+              .tag_name == $tag and .draft == $draft and ($draft or .immutable == true) and
+              (.assets | length) == 5 and all(.assets[]; .state == "uploaded" and (.digest | startswith("sha256:")))
+            ' "$RUNNER_TEMP/release.json" >/dev/null
+            jq -r '.assets[] | (.digest | ltrimstr("sha256:")) + "  " + .name' "$RUNNER_TEMP/release.json" |
+              sort > "$RUNNER_TEMP/uploaded"
+            (cd "$assets" && sha256sum * | sort) | diff -u - "$RUNNER_TEMP/uploaded"
+            test "$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          }
+          verify_release true
+          gh api --method PATCH "$endpoint" -F draft=false --silent
+          verify_release false
