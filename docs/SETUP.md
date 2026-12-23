@@ -4,13 +4,14 @@ This is the feasibility environment, not a completed pipeline. All processing is
 
 ## Versions and environment choice
 
-Use uv 0.8.22 and CPython 3.12.11. Direct dependencies are pinned in
+Use uv 0.13.14 and CPython 3.12.11. Direct dependencies are pinned in
 `pyproject.toml`; `uv.lock` pins transitive dependencies and package hashes.
 uv provides one environment for PyTorch, video decoding and the Qt viewer,
 without needing conda or a separately installed CUDA toolkit. This is a
 deliberately selected version set, not a claim that these are the newest versions.
 
-PyTorch 2.8.0 and torchvision 0.23.0 use the official CUDA 12.8 wheel index.
+PyTorch 2.13.0 and torchvision 0.28.0 use the official CUDA 13.0 wheel index.
+The optional analysis tools require a CUDA 13.0 compatible driver.
 The NVIDIA driver's reported CUDA version is its supported runtime ceiling,
 not the version of a locally installed toolkit.
 
@@ -35,9 +36,9 @@ not the version of a locally installed toolkit.
    This workstation uses portable MinGit under
    `%LOCALAPPDATA%\CodexTools\MinGit`; it was added to the user PATH.
 4. Download `uv-x86_64-pc-windows-msvc.zip` and its `.sha256` file from
-   https://github.com/astral-sh/uv/releases/tag/0.8.22.
+   https://github.com/astral-sh/uv/releases/tag/0.13.14.
    Compare `Get-FileHash -Algorithm SHA256` with the supplied hash before
-   extraction. Extract to `%LOCALAPPDATA%\CodexTools\uv-0.8.22` and add
+   extraction. Extract to `%LOCALAPPDATA%\CodexTools\uv-0.13.14` and add
    that directory to the user PATH. Open a new terminal.
 5. Clone the repository, enter it, and run:
 

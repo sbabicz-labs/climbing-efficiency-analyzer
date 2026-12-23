@@ -25,8 +25,8 @@ credential flow. Do not ask them to put a token into the repository URL.
 
 ## 2. Bootstrap pinned tooling
 
-Install uv **0.8.22** from its official release if missing:
-https://github.com/astral-sh/uv/releases/tag/0.8.22
+Install uv **0.13.14** from its official release if missing:
+https://github.com/astral-sh/uv/releases/tag/0.13.14
 Use the architecture-specific archive; keep the executable on PATH. See
 [Windows setup](SETUP.md) or [Mac setup](SETUP_MACOS.md) for platform details.
 

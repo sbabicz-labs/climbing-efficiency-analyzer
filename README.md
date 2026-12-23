@@ -32,7 +32,7 @@ installed app keeps measurements, caches and exports in `Documents/Climb Studio`
 
 ## Run from source
 
-Install uv 0.8.22 and Python 3.12.11, then:
+Install uv 0.13.14 and Python 3.12.11, then:
 
 ```sh
 uv sync --locked

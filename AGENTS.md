@@ -17,7 +17,7 @@ Read `README.md`, `docs/INSTALL_FOR_AGENTS.md`, `docs/MANUAL_VIEWER.md` and
 
 ## Environment and portability
 
-- Use Python 3.12.11 and uv 0.8.22, with `uv sync --locked` for the viewer.
+- Use Python 3.12.11 and uv 0.13.14, with `uv sync --locked` for the viewer.
 - Install the Windows inference stack only when requested, using
   `uv sync --locked --extra analysis`. CUDA is optional and Windows-specific.
 - Keep dependencies pinned and regenerate `uv.lock` for dependency changes.

@@ -16,8 +16,8 @@ remains the fastest way to scrub. Apple GPU usage / unified-memory telemetry is 
 implemented: unavailable GPU fields display n/a, rather than misleading zeros.
 
 1. Install Git if necessary with `xcode-select --install` (follow Apple's prompt).
-2. Install **uv 0.8.22** from the official release:
-   https://github.com/astral-sh/uv/releases/tag/0.8.22
+2. Install **uv 0.13.14** from the official release:
+   https://github.com/astral-sh/uv/releases/tag/0.13.14
    Choose the Apple Silicon/aarch64 macOS archive and put `uv` on your PATH.
    Alternatively, the official uv installation documentation explains package
    manager installation: https://docs.astral.sh/uv/getting-started/installation/
