@@ -29,7 +29,7 @@ class PreviewReader:
     def frame(self,number,seek_large=True):
         if number in self.cache:self.cache.move_to_end(number);return self.cache[number]
         self.file.seek(self.offsets[number]);data=self.file.read(self.offsets[number+1]-self.offsets[number])
-        with Image.open(io.BytesIO(data)) as image:rgb=np.array(image.convert('RGB'))
+        with Image.open(io.BytesIO(data),formats=('JPEG',)) as image:rgb=np.array(image.convert('RGB'))
         self.cache[number]=rgb
         while len(self.cache)>48:self.cache.popitem(last=False)
         return rgb

@@ -4,6 +4,7 @@ import av,numpy as np
 import pytest
 from viewer.video import index_video
 from viewer.preview_cache import build_preview,open_preview,cache_folder
+from PIL import Image,UnidentifiedImageError
 
 def video(tmp_path):
     path=tmp_path/'vfr.mkv'
@@ -16,6 +17,19 @@ def video(tmp_path):
         for packet in stream.encode():output.mux(packet)
     index=index_video(path);index['rotation']=-90
     return path,index
+
+def test_preview_rejects_non_jpeg_frames(tmp_path):
+    path,index=video(tmp_path);root=tmp_path/'previews'
+    folder=build_preview(path,index,root)
+    meta=json.loads((folder/'manifest.json').read_text())
+    with (folder/meta['data']).open('r+b') as pack:
+        Image.new('RGB',(2,2)).save(pack,format='PNG')
+    reader=open_preview(root,index)
+    assert reader is not None
+    try:
+        with pytest.raises(UnidentifiedImageError):reader.frame(0)
+    finally:
+        reader.close()
 
 def test_preview_exact_original_points_random_seeks_and_identity(tmp_path):
     path,index=video(tmp_path);root=tmp_path/'previews';build_preview(path,index,root)
